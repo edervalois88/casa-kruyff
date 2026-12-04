@@ -6,6 +6,35 @@ import { BASE_CATALOG_PIECES } from "./catalog-products";
 import { applyCatalogRelease } from "./catalog-release";
 import { validateContent } from "./server/cms-store";
 import { SUPERHERO_PORTRAITS, ROVITHI_PLATES } from "./superhero-plates";
+import { GOURD_PRODUCTS, GOLF_GALLERY } from "./gourd-products";
+
+test("release 27 publishes confirmed gourds without the withdrawn 3D approximation and retains every golf photograph", () => {
+  const old = createSeedContent(); old.catalogVersion = 26;
+  old.pieces = old.pieces.filter(piece => !["whale-gourd", "hummingbird-gourds"].includes(piece.id));
+  const turtle = old.pieces.find(piece => piece.id === "decorative-turtle")!;
+  turtle.published = false;
+  turtle.model = { glb: "/models/decorative-turtle.glb", usdz: "/models/decorative-turtle.usdz" };
+  const golf = old.pieces.find(piece => piece.id === "piece-21")!;
+  golf.images = [...GOLF_GALLERY.slice(2), "/images/custom-golf.webp"];
+  golf.availability = "sold";
+  const unrelated = structuredClone(old.pieces.find(piece => piece.id === "piece-18"));
+  const next = applyCatalogRelease(old);
+  const updated = next.pieces.find(piece => piece.id === turtle.id)!;
+  assert.equal(updated.published, true);
+  assert.equal(updated.model, undefined);
+  assert.equal(updated.dim, "17 × 13 in (43.18 × 33.02 cm)");
+  assert.equal(updated.origin, "Yucatán, México");
+  assert.doesNotMatch(updated.description[1], /3D|approximation/);
+  assert.equal(next.pieces.find(piece => piece.id === "whale-gourd")!.dim, "23 in long (58.42 cm)");
+  assert.equal(next.pieces.find(piece => piece.id === "hummingbird-gourds")!.dim, "Large: 17 in (43.18 cm); small: 11 in (27.94 cm)");
+  assert.deepEqual(next.pieces.find(piece => piece.id === golf.id)!.images, [...GOLF_GALLERY, "/images/custom-golf.webp"]);
+  assert.equal(next.pieces.find(piece => piece.id === golf.id)!.availability, "sold");
+  assert.deepEqual(next.pieces.find(piece => piece.id === "piece-18"), unrelated);
+  assert.equal(next.pieces.filter(piece => GOURD_PRODUCTS.some(source => source.id === piece.id)).length, 3);
+  assert.deepEqual(next.pieces.slice(-2).map(piece => piece.id), ["accessory-14", "accessory-15"]);
+  assert.equal(applyCatalogRelease(next), next);
+  assert.doesNotThrow(() => validateContent(next));
+});
 
 test("release 23 replaces only the two supplied photographs and adds an independent portrait", () => {
   const old = createSeedContent(); old.catalogVersion = 22;
@@ -115,7 +144,7 @@ test("release separates headdresses, publishes missing photographs and keeps aut
   old.heroes.home.src = "/images/custom.webp";
   const next = applyCatalogRelease(old);
   assert.equal(old.pieces.length, 40);
-  assert.equal(next.pieces.length, 94);
+  assert.equal(next.pieces.length, 96);
   assert.equal(next.pieces[0].name, "An authored name");
   assert.equal(next.pieces[0].availability, "sold");
   assert.equal(next.heroes.home.src, "/images/custom.webp");
@@ -150,17 +179,17 @@ test("every seeded published photograph exists and products have unique identiti
   }
 });
 
-test("version 8 withdraws the turtle without deleting its data or recreating a removed entry", () => {
+test("release 27 republishes the previously withdrawn turtle as a photograph-only product", () => {
   const old = createSeedContent();
   old.catalogVersion = 7;
   const turtle = old.pieces.find(piece => piece.id === "decorative-turtle")!;
   turtle.published = true;
   const next = applyCatalogRelease(old);
-  assert.deepEqual(next.pieces.find(piece => piece.id === turtle.id), { ...turtle, published: false });
+  assert.deepEqual(next.pieces.find(piece => piece.id === turtle.id), { ...turtle, published: true });
   assert.equal(old.pieces.find(piece => piece.id === turtle.id)!.published, true);
   assert.equal(applyCatalogRelease(next), next);
   old.pieces = old.pieces.filter(piece => piece.id !== turtle.id);
-  assert.equal(applyCatalogRelease(old).pieces.some(piece => piece.id === turtle.id), false);
+  assert.equal(applyCatalogRelease(old).pieces.some(piece => piece.id === turtle.id), true);
 });
 
 
@@ -294,7 +323,7 @@ test("release 25 swaps only the Batman, Wonder Woman and classical portrait phot
   }
   const keep = structuredClone(old.pieces.filter(piece => !swapped.includes(piece.id)));
   const next = applyCatalogRelease(old);
-  assert.equal(next.catalogVersion, 26);
+  assert.equal(next.catalogVersion, 27);
   assert.deepEqual(next.pieces.find(piece => piece.id === "superhero-batman")!.images, ["/images/catalog/superhero-batman-studio-v3.webp"]);
   assert.deepEqual(next.pieces.find(piece => piece.id === "superhero-wonder-woman")!.images, ["/images/catalog/superhero-wonder-woman-studio-v3.webp"]);
   assert.deepEqual(next.pieces.find(piece => piece.id === "superhero-classical-portrait")!.images, ["/images/catalog/superhero-portrait-studio-v3.webp"]);
@@ -302,15 +331,17 @@ test("release 25 swaps only the Batman, Wonder Woman and classical portrait phot
   assert.equal(applyCatalogRelease(next), next);
 });
 
-test("release 26 replaces the golf club photographs with the single club on its display base", () => {
+test("release 27 restores original golf photographs before the new display-base photographs", () => {
   const old = createSeedContent();
   old.catalogVersion = 25;
   const golf = old.pieces.find(piece => piece.id === "piece-21")!;
   golf.images = ["/images/catalog/piece-21-01.webp", "/images/catalog/piece-21-02.webp"];
   const keep = structuredClone(old.pieces.filter(piece => piece.id !== "piece-21"));
   const next = applyCatalogRelease(old);
-  assert.equal(next.catalogVersion, 26);
+  assert.equal(next.catalogVersion, 27);
   assert.deepEqual(next.pieces.find(piece => piece.id === "piece-21")!.images, [
+    "/images/catalog/piece-21-01.webp",
+    "/images/catalog/piece-21-02.webp",
     "/images/catalog/piece-21-03.webp",
     "/images/catalog/piece-21-04.webp",
     "/images/catalog/piece-21-05.webp",

@@ -55,10 +55,11 @@ export default function PieceGallery({ piece, fallback }: { piece: Piece; fallba
     </>;
   }
 
-  const photoControls = photos.length > 1 && <>
-    <button type="button" className="ck-gallery-arrow ck-gallery-previous" aria-label={previousLabel} onClick={() => move(-1)}><Chevron /></button>
-    <button type="button" className="ck-gallery-arrow ck-gallery-next" aria-label={nextLabel} onClick={() => move(1)}><Chevron next /></button>
-  </>;
+  const photoControls = photos.length > 0 && <div className="ck-gallery-navigation" role="group" aria-label={english ? "Photograph navigation" : "Navegación de fotografías"}>
+    {photos.length > 1 && <button type="button" className="ck-gallery-arrow ck-gallery-previous" aria-label={previousLabel} onClick={() => move(-1)}><Chevron /></button>}
+    <span className="ck-gallery-count" aria-live="polite">{index + 1} / {photos.length}</span>
+    {photos.length > 1 && <button type="button" className="ck-gallery-arrow ck-gallery-next" aria-label={nextLabel} onClick={() => move(1)}><Chevron next /></button>}
+  </div>;
 
   return <div className="ck-piece-gallery">
     <div className="ck-gallery-stage">
@@ -69,10 +70,9 @@ export default function PieceGallery({ piece, fallback }: { piece: Piece; fallba
             <span ref={sourcePhoto} className="ck-photo-scene" style={{ viewTransitionName: "ck-piece-photo" }}>{photograph("(max-width: 800px) 100vw, 55vw")}</span>
             <span className="ck-gallery-enlarge-label">{english ? "Enlarge" : "Ampliar"}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg></span>
           </button>
-          {photoControls}
-          <span className="ck-gallery-count" aria-live="polite">{index + 1} / {photos.length}</span>
         </> : <p className="ck-gallery-empty">{english ? "Photographs coming soon" : "Fotografías próximamente"}</p>}
     </div>
+    {view === "photos" && photoControls}
 
     {view === "photos" && caption && <p className="ck-gallery-caption" role="status">{caption}</p>}
     <div className="ck-gallery-tools" role="group" aria-label={english ? "Gallery view" : "Vista de la galería"}>
@@ -88,7 +88,8 @@ export default function PieceGallery({ piece, fallback }: { piece: Piece; fallba
 
     <dialog ref={lightbox} className="ck-gallery-lightbox" aria-label={english ? `Photographs of ${name}` : `Fotografías de ${name}`} onCancel={event => { event.preventDefault(); closeLightbox(); }} onClick={event => { if (event.target === event.currentTarget) closeLightbox(); }} onKeyDown={event => { if (photos.length < 2) return; if (event.key === "ArrowRight") { event.preventDefault(); move(1); } if (event.key === "ArrowLeft") { event.preventDefault(); move(-1); } }}>
       <div className="ck-lightbox-header"><span>{name} · {index + 1} / {photos.length}</span><button type="button" onClick={closeLightbox}>{english ? "Close" : "Cerrar"}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
-      <div className="ck-lightbox-image"><div ref={enlargedPhoto} className="ck-photo-scene">{photos[index] && photograph("92vw")}</div>{photoControls}</div>
+      <div className="ck-lightbox-image"><div ref={enlargedPhoto} className="ck-photo-scene">{photos[index] && photograph("92vw")}</div></div>
+      {photoControls}
     </dialog>
   </div>;
 }

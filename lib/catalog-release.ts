@@ -1,3 +1,4 @@
+import { addGourdProducts } from "./gourd-products";
 import { addSuperheroPlates, SUPERHERO_PORTRAITS } from "./superhero-plates";
 import { updateRemainingOrraBags } from "./remaining-orra-bags";
 import { updateSandraNecklaces } from "./sandra-necklaces";
@@ -12,7 +13,7 @@ import { CYNTHIA_PADILLA, CYNTHIA_PRINT } from "./cynthia-padilla";
 
 import { refineCatalog } from "./catalog-refinements";
 
-export const CATALOG_VERSION = 26;
+export const CATALOG_VERSION = 27;
 
 // A version marker lets subsequent CMS deletions and edits remain intentional.
 function applyFirstRelease(document: SiteContent): SiteContent {
@@ -192,6 +193,7 @@ export function applyCatalogRelease(document: SiteContent): SiteContent {
       ];
     }
   }
+  if ((next.catalogVersion ?? 0) < 27) next.pieces = addGourdProducts(next.pieces);
   next.catalogVersion = CATALOG_VERSION;
   return next;
 }
