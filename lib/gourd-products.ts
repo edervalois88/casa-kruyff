@@ -13,7 +13,7 @@ export const GOURD_PRODUCTS: ManagedPiece[] = [
       "Tortuga esculpida y elaborada a mano en Yucatán, México. Su cuerpo de calabaza está adornado con motivos florales en bordado a punto de cruz y detalles de libélulas en relieve.",
       "Hand-sculpted and handcrafted in Yucatán, Mexico, this gourd turtle is adorned with colorful floral motifs in cross-stitch embroidery and raised dragonfly details.",
     ],
-    images: ["turtle-gourd-studio", "turtle-gourd-front", "turtle-gourd-reverse", "turtle-gourd-detail"].map(photo),
+    images: ["turtle-gourd-studio", "turtle-gourd-front-edited", "turtle-gourd-reverse-edited", "turtle-gourd-detail-edited"].map(photo),
     published: true, availability: "on-request",
   },
   {
@@ -25,7 +25,7 @@ export const GOURD_PRODUCTS: ManagedPiece[] = [
       "Ballena de calabaza elaborada a mano y adornada con motivos florales azules en bordado a punto de cruz. Sus detalles calados, aletas y cola curvada acompañan la forma escultórica, presentada sobre una base de exhibición.",
       "A striking handcrafted gourd whale adorned with blue floral motifs in cross-stitch embroidery. Openwork details, fins, and a curved tail complement its sculptural form, presented on a display base.",
     ],
-    images: ["whale-gourd-studio", "whale-gourd-front", "whale-gourd-reverse", "whale-gourd-detail"].map(photo),
+    images: ["whale-gourd-studio", "whale-gourd-front-edited", "whale-gourd-reverse-edited", "whale-gourd-detail-edited"].map(photo),
     published: true, availability: "on-request",
   },
   {
@@ -37,7 +37,7 @@ export const GOURD_PRODUCTS: ManagedPiece[] = [
       "Calabazas talladas a mano y bordadas en Yucatán, México. Flores de colores y colibríes realizados a punto de cruz recorren su superficie, sobre bases decoradas. Disponibles en tamaño grande de 17 pulgadas y pequeño de 11 pulgadas; la fotografía muestra ambos tamaños como referencia.",
       "Hand-carved and embroidered in Yucatán, Mexico, these gourd pieces feature colorful floral and hummingbird motifs in cross-stitch embroidery, with decorated bases. Available in large, 17-inch, and small, 11-inch, sizes; both are pictured for reference.",
     ],
-    images: ["hummingbird-gourds-studio", "hummingbird-gourds-pair", "hummingbird-gourds-detail", "hummingbird-gourds-closeup"].map(photo),
+    images: ["hummingbird-gourds-studio", "hummingbird-gourds-pair-edited", "hummingbird-gourds-detail-edited", "hummingbird-gourds-closeup-edited"].map(photo),
     published: true, availability: "on-request",
   },
 ];

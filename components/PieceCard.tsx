@@ -26,7 +26,7 @@ export default function PieceCard({ piece, showCat = true }: { piece: Piece; sho
             alt={name}
             fill
             sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw"
-            style={{ objectFit: piece.id === "piece-21" ? "contain" : "cover" }}
+            style={{ objectFit: ["piece-21", "decorative-turtle", "whale-gourd", "hummingbird-gourds"].includes(piece.id) ? "contain" : "cover" }}
           />
         )}
       </div>
