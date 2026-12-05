@@ -8,6 +8,30 @@ import { validateContent } from "./server/cms-store";
 import { SUPERHERO_PORTRAITS, ROVITHI_PLATES } from "./superhero-plates";
 import { GOURD_PRODUCTS, GOLF_GALLERY } from "./gourd-products";
 
+test("release 28 replaces unedited gourd gallery photographs while preserving product data and later CMS changes", () => {
+  const old = createSeedContent(); old.catalogVersion = 27;
+  for (const source of GOURD_PRODUCTS) {
+    const piece = old.pieces.find(piece => piece.id === source.id)!;
+    piece.images = source.images.map(src => src.replace("-edited.webp", ".webp"));
+    piece.availability = "sold";
+    piece.description = ["Texto aprobado", "Approved copy"];
+  }
+  const golf = structuredClone(old.pieces.find(piece => piece.id === "piece-21"));
+  const next = applyCatalogRelease(old);
+  for (const source of GOURD_PRODUCTS) {
+    const piece = next.pieces.find(piece => piece.id === source.id)!;
+    assert.deepEqual(piece.images, source.images);
+    assert.ok(piece.images.every(src => /-(studio|[a-z]+-edited)\.webp$/.test(src)));
+    assert.ok(piece.images.every(src => existsSync(`public${src}`)));
+    assert.equal(piece.availability, "sold");
+    assert.deepEqual(piece.description, ["Texto aprobado", "Approved copy"]);
+  }
+  assert.deepEqual(next.pieces.find(piece => piece.id === "piece-21"), golf);
+  next.pieces.find(piece => piece.id === "whale-gourd")!.images = ["/images/custom.webp"];
+  assert.equal(applyCatalogRelease(next), next);
+  assert.deepEqual(next.pieces.find(piece => piece.id === "whale-gourd")!.images, ["/images/custom.webp"]);
+});
+
 test("release 27 publishes confirmed gourds without the withdrawn 3D approximation and retains every golf photograph", () => {
   const old = createSeedContent(); old.catalogVersion = 26;
   old.pieces = old.pieces.filter(piece => !["whale-gourd", "hummingbird-gourds"].includes(piece.id));
@@ -323,7 +347,7 @@ test("release 25 swaps only the Batman, Wonder Woman and classical portrait phot
   }
   const keep = structuredClone(old.pieces.filter(piece => !swapped.includes(piece.id)));
   const next = applyCatalogRelease(old);
-  assert.equal(next.catalogVersion, 27);
+  assert.equal(next.catalogVersion, 28);
   assert.deepEqual(next.pieces.find(piece => piece.id === "superhero-batman")!.images, ["/images/catalog/superhero-batman-studio-v3.webp"]);
   assert.deepEqual(next.pieces.find(piece => piece.id === "superhero-wonder-woman")!.images, ["/images/catalog/superhero-wonder-woman-studio-v3.webp"]);
   assert.deepEqual(next.pieces.find(piece => piece.id === "superhero-classical-portrait")!.images, ["/images/catalog/superhero-portrait-studio-v3.webp"]);
@@ -338,7 +362,7 @@ test("release 27 restores original golf photographs before the new display-base 
   golf.images = ["/images/catalog/piece-21-01.webp", "/images/catalog/piece-21-02.webp"];
   const keep = structuredClone(old.pieces.filter(piece => piece.id !== "piece-21"));
   const next = applyCatalogRelease(old);
-  assert.equal(next.catalogVersion, 27);
+  assert.equal(next.catalogVersion, 28);
   assert.deepEqual(next.pieces.find(piece => piece.id === "piece-21")!.images, [
     "/images/catalog/piece-21-01.webp",
     "/images/catalog/piece-21-02.webp",
