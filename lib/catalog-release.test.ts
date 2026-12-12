@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { createSeedContent } from "./cms-seed";
 import { BASE_CATALOG_PIECES } from "./catalog-products";
-import { applyCatalogRelease } from "./catalog-release";
+import { applyCatalogRelease, CATALOG_VERSION } from "./catalog-release";
 import { validateContent } from "./server/cms-store";
 import { SUPERHERO_PORTRAITS, ROVITHI_PLATES } from "./superhero-plates";
 import { GOURD_PRODUCTS, GOLF_GALLERY } from "./gourd-products";
+import { NEUTRO_HOME_PRODUCTS, NEUTRO_HOME_DESIGNERS } from "./neutro-home-products";
 
 test("release 28 replaces unedited gourd gallery photographs while preserving product data and later CMS changes", () => {
   const old = createSeedContent(); old.catalogVersion = 27;
@@ -168,13 +169,13 @@ test("release separates headdresses, publishes missing photographs and keeps aut
   old.heroes.home.src = "/images/custom.webp";
   const next = applyCatalogRelease(old);
   assert.equal(old.pieces.length, 40);
-  assert.equal(next.pieces.length, 96);
+  assert.equal(next.pieces.length, 98);
   assert.equal(next.pieces[0].name, "An authored name");
   assert.equal(next.pieces[0].availability, "sold");
   assert.equal(next.heroes.home.src, "/images/custom.webp");
   assert.deepEqual(next.pieces.find(p => p.id === "piece-23")!.images, ["/images/catalog/piece-23-01.webp"]);
   assert.deepEqual(next.pieces.find(p => p.id === "headdress-floral")!.images, ["/images/catalog/piece-23-02.webp"]);
-  assert.equal(next.pieces.filter(p => p.cat === "acc").length, 20);
+  assert.equal(next.pieces.filter(p => p.cat === "acc").length, 21);
   assert.equal(next.pieces.filter(p => p.cat === "holiday").length, 4);
   assert.equal(next.pieces.filter(p => p.designer === "Caroline Rovithi").length, 11);
   assert.equal(next.pieces.find(p => p.id === "piece-29")!.published, true);
@@ -347,7 +348,7 @@ test("release 25 swaps only the Batman, Wonder Woman and classical portrait phot
   }
   const keep = structuredClone(old.pieces.filter(piece => !swapped.includes(piece.id)));
   const next = applyCatalogRelease(old);
-  assert.equal(next.catalogVersion, 28);
+  assert.equal(next.catalogVersion, CATALOG_VERSION);
   assert.deepEqual(next.pieces.find(piece => piece.id === "superhero-batman")!.images, ["/images/catalog/superhero-batman-studio-v3.webp"]);
   assert.deepEqual(next.pieces.find(piece => piece.id === "superhero-wonder-woman")!.images, ["/images/catalog/superhero-wonder-woman-studio-v3.webp"]);
   assert.deepEqual(next.pieces.find(piece => piece.id === "superhero-classical-portrait")!.images, ["/images/catalog/superhero-portrait-studio-v3.webp"]);
@@ -362,7 +363,7 @@ test("release 27 restores original golf photographs before the new display-base 
   golf.images = ["/images/catalog/piece-21-01.webp", "/images/catalog/piece-21-02.webp"];
   const keep = structuredClone(old.pieces.filter(piece => piece.id !== "piece-21"));
   const next = applyCatalogRelease(old);
-  assert.equal(next.catalogVersion, 28);
+  assert.equal(next.catalogVersion, CATALOG_VERSION);
   assert.deepEqual(next.pieces.find(piece => piece.id === "piece-21")!.images, [
     "/images/catalog/piece-21-01.webp",
     "/images/catalog/piece-21-02.webp",
@@ -372,6 +373,27 @@ test("release 27 restores original golf photographs before the new display-base 
     "/images/catalog/piece-21-06.webp",
   ]);
   assert.deepEqual(next.pieces.filter(piece => piece.id !== "piece-21"), keep);
+  assert.equal(applyCatalogRelease(next), next);
+  assert.doesNotThrow(() => validateContent(next));
+});
+
+test("release 29 renames Accessories to Wearable Art and adds Neutro Home, JAMBO Collections, the lamp and the heart", () => {
+  const old = createSeedContent(); old.catalogVersion = 28;
+  old.cats = old.cats.map(cat => cat[0] === "acc" ? ["acc", "Accesorios", "Accessories"] : cat) as typeof old.cats;
+  old.pieces = old.pieces.filter(piece => !NEUTRO_HOME_PRODUCTS.some(source => source.id === piece.id));
+  old.designers = old.designers.filter(designer => !NEUTRO_HOME_DESIGNERS.some(source => source.id === designer.id));
+  const keep = structuredClone(old.pieces);
+  const next = applyCatalogRelease(old);
+  assert.equal(next.catalogVersion, CATALOG_VERSION);
+  assert.deepEqual(next.cats.find(cat => cat[0] === "acc"), ["acc", "Wearable Art", "Wearable Art"]);
+  for (const source of NEUTRO_HOME_PRODUCTS) {
+    const piece = next.pieces.find(piece => piece.id === source.id)!;
+    assert.ok(piece.published);
+    assert.ok(piece.images.every(src => existsSync(`public${src}`)));
+  }
+  assert.deepEqual(next.pieces.filter(piece => !NEUTRO_HOME_PRODUCTS.some(source => source.id === piece.id)), keep);
+  assert.ok(next.designers.some(designer => designer.name === "Neutro Home" && designer.origin === "Yucatán, México"));
+  assert.ok(next.designers.some(designer => designer.name === "JAMBO Collections" && designer.origin === "Bélgica"));
   assert.equal(applyCatalogRelease(next), next);
   assert.doesNotThrow(() => validateContent(next));
 });
