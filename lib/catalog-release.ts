@@ -1,4 +1,5 @@
 import { addGourdProducts, GOURD_PRODUCTS } from "./gourd-products";
+import { addNeutroHomeProducts, NEUTRO_HOME_DESIGNERS, WEARABLE_ART_CATEGORY } from "./neutro-home-products";
 import { addSuperheroPlates, SUPERHERO_PORTRAITS } from "./superhero-plates";
 import { updateRemainingOrraBags } from "./remaining-orra-bags";
 import { updateSandraNecklaces } from "./sandra-necklaces";
@@ -13,7 +14,7 @@ import { CYNTHIA_PADILLA, CYNTHIA_PRINT } from "./cynthia-padilla";
 
 import { refineCatalog } from "./catalog-refinements";
 
-export const CATALOG_VERSION = 28;
+export const CATALOG_VERSION = 29;
 
 // A version marker lets subsequent CMS deletions and edits remain intentional.
 function applyFirstRelease(document: SiteContent): SiteContent {
@@ -199,6 +200,13 @@ export function applyCatalogRelease(document: SiteContent): SiteContent {
       const source = GOURD_PRODUCTS.find(source => source.id === piece.id);
       return source ? { ...piece, images: [...source.images] } : piece;
     });
+  }
+  if ((next.catalogVersion ?? 0) < 29) {
+    next.cats = next.cats.map(cat => cat[0] === WEARABLE_ART_CATEGORY[0] ? [...WEARABLE_ART_CATEGORY] as [string, string, string] : cat);
+    next.pieces = addNeutroHomeProducts(next.pieces);
+    for (const designer of NEUTRO_HOME_DESIGNERS) {
+      if (!next.designers.some(current => current.id === designer.id || current.name === designer.name)) next.designers.push(structuredClone(designer));
+    }
   }
   next.catalogVersion = CATALOG_VERSION;
   return next;

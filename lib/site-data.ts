@@ -1,6 +1,7 @@
 import { CATALOG_PIECES } from "./catalog-products";
 import { artistOrigin, RANIA_DIAKOU } from "./artist-origins";
 import { CYNTHIA_PADILLA } from "./cynthia-padilla";
+import { NEUTRO_HOME_DESIGNERS } from "./neutro-home-products";
 
 // Content and data extracted from the Casa Kruyff design (Casa Kruyff Sitio.dc.html).
 
@@ -59,7 +60,7 @@ export const CATS: [string, string, string][] = [
   ["cer", "Cerámica y alfarería", "Ceramics & Pottery"],
   ["arte", "Arte y obra gráfica", "Art & Prints"],
   ["pop", "Artesanía y arte popular", "Folk Art & Craft"],
-  ["acc", "Accesorios", "Accessories"],
+  ["acc", "Wearable Art", "Wearable Art"],
   ["holiday", "The Holiday Edit", "The Holiday Edit"],
 ];
 
@@ -117,6 +118,7 @@ export const DESIGNERS: Designer[] = [
   { id: "d6", name: "Bord de l’Eau", origin: "No especificado", disc: ["Objetos decorativos Mati","Mati decorative objects"] },
   { id: "d7", name: "Galatiss Art Gallery", origin: "No especificado", disc: ["Objetos de cristal","Crystal objects"] },
   { id: "d8", name: "Carlos Gunter", origin: "San Miguel de Allende, México", disc: ["Impresión digital","Digital prints"] },
+  ...NEUTRO_HOME_DESIGNERS,
 ].map(designer => ({ ...designer, origin: artistOrigin(designer.name) ?? designer.origin })) as Designer[];
 
 export function langIndex(lang: Lang) {
